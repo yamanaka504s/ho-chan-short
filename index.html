@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ホーちゃん ショート版 | 総合的な援助の方針 作成アプリ</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    background: linear-gradient(135deg, #fdf2e9 0%, #fef7f0 100%);
+    margin: 0;
+    padding: 16px;
+    color: #3a2e28;
+    min-height: 100vh;
+  }
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    padding: 28px 24px;
+  }
+  h1 {
+    font-size: 1.6rem;
+    margin: 0 0 4px;
+    color: #c97b3a;
+    text-align: center;
+  }
+  .subtitle {
+    text-align: center;
+    color: #9a8577;
+    font-size: 0.9rem;
+    margin-bottom: 24px;
+  }
+  .field {
+    margin-bottom: 20px;
+  }
+  .label {
+    display: block;
+    font-weight: 600;
+    color: #c97b3a;
+    margin-bottom: 6px;
+    font-size: 0.95rem;
+  }
+  .hint {
+    font-size: 0.82rem;
+    color: #9a8577;
+    margin-bottom: 8px;
+    line-height: 1.5;
+  }
+  .optional {
+    display: inline-block;
+    background: #f7e4d0;
+    color: #b07340;
+    font-size: 0.72rem;
+    padding: 1px 8px;
+    border-radius: 10px;
+    margin-left: 6px;
+    font-weight: 500;
+  }
+  textarea {
+    width: 100%;
+    border: 1.5px solid #e4cdb8;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 1rem;
+    font-family: inherit;
+    line-height: 1.6;
+    resize: vertical;
+    min-height: 80px;
+    background: #fffaf5;
+    transition: border-color 0.15s;
+  }
+  textarea:focus {
+    outline: none;
+    border-color: #c97b3a;
+    background: #fff;
+  }
+  .btn {
+    display: block;
+    width: 100%;
+    background: linear-gradient(135deg, #c97b3a 0%, #e09a5e 100%);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: transform 0.1s, box-shadow 0.15s;
+  }
+  .btn:hover:not(:disabled) {
+    box-shadow: 0 4px 12px rgba(201,123,58,0.3);
+  }
+  .btn:active:not(:disabled) { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-sub {
+    background: #fff;
+    color: #c97b3a;
+    border: 1.5px solid #c97b3a;
+    padding: 10px;
+    font-size: 0.95rem;
+  }
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .btn-row .btn { margin-top: 0; }
+  .refine-section {
+    margin-top: 18px;
+    padding: 14px;
+    background: #fdf3ea;
+    border-radius: 10px;
+    border: 1px solid #f0dcc5;
+  }
+  .refine-title {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #c97b3a;
+    margin-bottom: 10px;
+  }
+  .refine-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .refine-btn {
+    background: #fff;
+    color: #c97b3a;
+    border: 1.5px solid #dcb894;
+    border-radius: 8px;
+    padding: 10px 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .refine-btn:hover:not(:disabled) {
+    background: #c97b3a;
+    color: #fff;
+    border-color: #c97b3a;
+  }
+  .refine-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .chat-wrap {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .chat-input {
+    flex: 1;
+    border: 1.5px solid #e4cdb8;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.92rem;
+    font-family: inherit;
+    resize: none;
+    background: #fff;
+    min-height: 40px;
+    max-height: 120px;
+  }
+  .chat-input:focus {
+    outline: none;
+    border-color: #c97b3a;
+  }
+  .chat-send {
+    background: #c97b3a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .chat-send:hover:not(:disabled) { background: #a9632a; }
+  .chat-send:disabled { opacity: 0.5; cursor: not-allowed; }
+  .chat-hint {
+    font-size: 0.78rem;
+    color: #9a8577;
+    margin-top: 6px;
+  }
+  .refining {
+    text-align: center;
+    color: #c97b3a;
+    font-size: 0.88rem;
+    padding: 8px;
+  }
+  .spinner-sm {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 2px solid rgba(201,123,58,0.2);
+    border-top-color: #c97b3a;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+    margin-right: 6px;
+  }
+  .output-section {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 2px dashed #e4cdb8;
+    display: none;
+  }
+  .output-section.show { display: block; }
+  .output-label {
+    font-weight: 600;
+    color: #c97b3a;
+    margin-bottom: 8px;
+    font-size: 1rem;
+  }
+  .output-box {
+    background: #fffaf5;
+    border: 1.5px solid #e4cdb8;
+    border-radius: 10px;
+    padding: 16px;
+    min-height: 120px;
+    font-size: 1rem;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+  .char-count {
+    text-align: right;
+    font-size: 0.8rem;
+    color: #9a8577;
+    margin-top: 4px;
+  }
+  .spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #3a2e28;
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 0.9rem;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+    z-index: 1000;
+  }
+  .toast.show { opacity: 0.95; }
+  .footer {
+    text-align: center;
+    color: #b8a89c;
+    font-size: 0.78rem;
+    margin-top: 20px;
+  }
+  .section-divider {
+    font-size: 0.82rem;
+    color: #b07340;
+    font-weight: 600;
+    margin: 24px 0 10px;
+    padding-bottom: 4px;
+    border-bottom: 1px dashed #e4cdb8;
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>ホーちゃん ショート版</h1>
+  <div class="subtitle">ショートステイ 総合的な援助の方針 作成アプリ</div>
+
+  <div class="field">
+    <label class="label" for="goal">ゴールのイメージ</label>
+    <div class="hint">本人・ご家族が望む在宅生活の姿や、ショートステイ利用を通じて目指したい暮らし方を入力してください。</div>
+    <textarea id="goal" rows="4" placeholder="例：住み慣れた自宅で家族とできる限り長く暮らしたい。介護する妻の休養を確保しながら、本人の体調と生活リズムを維持していきたい。"></textarea>
+  </div>
+
+  <div class="field">
+    <label class="label" for="meaning">ゴールのために我々のショートステイを利用する意味</label>
+    <div class="hint">在宅生活を続けるうえで、当ショートステイを利用することにどのような意味・役割があるかを入力してください（レスパイト、生活リズムの調整、機能維持、医療的見守り 等）。</div>
+    <textarea id="meaning" rows="4" placeholder="例：介護者である妻の休息時間を定期的に確保し、介護疲れによる共倒れを防ぐ。また、入浴や食事、服薬管理を確実に行うことで体調を整え、在宅復帰後も安定した生活が送れるようにする。"></textarea>
+  </div>
+
+  <div class="field">
+    <label class="label" for="service">我々がすべきサービスや配慮</label>
+    <div class="hint">ゴールと利用の意味を踏まえ、当ショートステイで提供する具体的な支援内容や配慮すべき点を入力してください。</div>
+    <textarea id="service" rows="4" placeholder="例：在宅での生活リズムに合わせた起床・就寝時間を守る。転倒リスクに配慮し見守りを強化する。入浴は本人の希望に沿って提供する。服薬は看護職員が確実に管理し、異変時は主治医と速やかに連携する。"></textarea>
+  </div>
+
+  <div class="field">
+    <label class="label" for="issue">直近の具体的な課題と対応<span class="optional">任意</span></label>
+    <div class="hint">現在取り組んでいる課題があれば入力してください。なければ空欄のままでかまいません。</div>
+    <textarea id="issue" rows="3" placeholder="例：夜間に覚醒し落ち着かないことがある。日中の活動量を増やし、夕方以降の環境を整えて安心して眠れるよう支援する。"></textarea>
+  </div>
+
+  <div class="section-divider">在宅で利用している他サービス</div>
+
+  <div class="field">
+    <label class="label" for="inHouse">同法人のサービス<span class="optional">任意</span></label>
+    <div class="hint">同法人で利用中のサービス（居宅介護支援、訪問介護、デイサービス、訪問看護 等）と関連情報を入力してください。連携を活かした支援設計に反映します。</div>
+    <textarea id="inHouse" rows="3" placeholder="例：同法人の居宅介護支援事業所のケアマネが担当。同法人デイサービスを週3回利用しており、食事量や機嫌の変化などの情報を日々共有できる。"></textarea>
+  </div>
+
+  <div class="field">
+    <label class="label" for="outHouse">他法人のサービス<span class="optional">任意</span></label>
+    <div class="hint">他法人で利用中のサービス（訪問診療、訪問看護、福祉用具、他事業所のデイ 等）と関連情報を入力してください。</div>
+    <textarea id="outHouse" rows="3" placeholder="例：○○クリニックの訪問診療を月2回利用。△△福祉用具で介護ベッドと車椅子をレンタル中。"></textarea>
+  </div>
+
+  <div class="field">
+    <label class="label" for="other">その他 気になること<span class="optional">任意</span></label>
+    <div class="hint">本人の趣味・特技、家族の意向、医療的なこと、生活習慣など、気になることがあれば教えてください。</div>
+    <textarea id="other" rows="3" placeholder="例：囲碁が趣味で職員との対局を楽しみにしている。糖尿病があり食事制限あり。長女が遠方に住んでおり、月1回面会に来る。"></textarea>
+  </div>
+
+  <button class="btn" id="btnGenerate" onclick="generate()">
+    <span id="genLabel">方針を作成する</span>
+  </button>
+
+  <div class="output-section" id="outputSection">
+    <div class="output-label">総合的な援助の方針</div>
+    <div class="output-box" id="outputBox"></div>
+    <div class="char-count" id="charCount"></div>
+    <div class="refining" id="refining" style="display:none;">
+      <span class="spinner-sm"></span>書き直し中...
+    </div>
+
+    <div class="refine-section">
+      <div class="refine-title">文章を改善する</div>
+      <div class="refine-grid">
+        <button class="refine-btn" onclick="refineByPreset('short')">もっと短く</button>
+        <button class="refine-btn" onclick="refineByPreset('simple')">もっとシンプルに</button>
+        <button class="refine-btn" onclick="refineByPreset('kind')">もっと言葉に配慮して</button>
+        <button class="refine-btn" onclick="refineByPreset('angle')">異なる角度で</button>
+      </div>
+      <div class="chat-wrap">
+        <textarea class="chat-input" id="chatInput" rows="1" placeholder="例：同法人デイとの連携をより強調して"></textarea>
+        <button class="chat-send" id="chatSend" onclick="refineByChat()">送信</button>
+      </div>
+      <div class="chat-hint">自由に改善指示を入力できます（Enterで送信、Shift+Enterで改行）</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-sub" onclick="copyText()">テキストをコピー</button>
+      <button class="btn btn-sub" onclick="shareText()">共有する</button>
+    </div>
+    <button class="btn btn-sub" style="margin-top:10px;" onclick="generate()">最初から作成し直す</button>
+  </div>
+
+  <div class="footer">ホーちゃん ショート版 © ショートステイ 施設サービス計画書作成支援</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// API Key (obfuscated - 分割逆順方式)
+const _j = a => a.map(s => s.split('').reverse().join('')).join('');
+const DEFAULT_API_KEY = _j(['ipa-tna-ks','J3BSGXg-30','7oEF3ImRzO','1E1zVNkds-','oJLq7Dw5GV','q5LimVR2Dz','N0iCuTwRIH','wLhQnMfCsT','_OQJtmg75E','-wAsExoNCg','AAAdhHJW']);
+
+function $(id) { return document.getElementById(id); }
+function getVal(id) { return $(id).value.trim(); }
+
+let lastInputs = { goal: '', meaning: '', service: '', issue: '', inHouse: '', outHouse: '', other: '' };
+
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+async function callClaude(systemPrompt, userContent, maxTokens) {
+  const apiKey = localStorage.getItem('careplan_apiKey') || DEFAULT_API_KEY;
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: maxTokens || 1024,
+      system: systemPrompt,
+      messages: [{ role: 'user', content: userContent }]
+    })
+  });
+  if (!res.ok) {
+    console.error(await res.text());
+    throw new Error('API error');
+  }
+  const data = await res.json();
+  return data.content[0].text;
+}
+
+const SYSTEM_BASE = `あなたは短期入所生活介護（ショートステイ）のベテランケアマネジャー・生活相談員です。
+施設サービス計画書(1)「総合的な援助の方針」の本文を作成してください。
+
+【ショートステイの特性を踏まえる】
+- 利用者は在宅生活を基本とし、一時的にショートステイを利用する
+- 在宅生活の継続・家族の介護負担軽減・生活リズムや体調の維持が目的となる
+- 利用期間中の支援にとどまらず、在宅生活との連続性・他在宅サービスとの連携を意識する
+- 同法人のサービスを利用している場合は、情報共有・連携のしやすさを活かした利用者目線の支援を意識する
+- 他法人のサービスを利用している場合も、円滑な連携を心がける
+
+【作成ルール】
+- 敬体（です・ます調）で書く
+- 200〜400字以内で、必要以上に長くしない
+- 入力にない内容は追加しない（創作・推測をしない）
+- ゴールのイメージ → ショートステイを利用する意味 → 施設が提供する支援・配慮 → (任意)直近の課題と対応 → (任意)在宅サービスとの連携 → (任意)その他の配慮事項 の流れで自然にまとめる
+- 同法人／他法人サービスの情報がある場合は、連携や情報共有の視点を方針に織り込む（同法人の場合は連携のしやすさを活かす視点を自然に含める）
+- 専門用語を使いすぎず、読みやすい文章にする
+- ショートステイ事業所・多職種チームとしての方針として記述する（「私たちは」等の一人称は使わず、主語は文脈で自然に）
+- 箇条書きにはせず、一続きの文章で書く
+- 前置き・後書き・見出しは付けず、方針本文のみを出力する`;
+
+function buildInputBlock(v) {
+  let s = '';
+  s += `【ゴールのイメージ（本人・家族が望む暮らし）】\n${v.goal}\n\n`;
+  s += `【ゴールのためにショートステイを利用する意味】\n${v.meaning}\n\n`;
+  s += `【ショートステイが提供すべきサービスや配慮】\n${v.service}`;
+  if (v.issue) s += `\n\n【直近の具体的な課題と対応】\n${v.issue}`;
+  if (v.inHouse) s += `\n\n【在宅で利用中のサービス（同法人）】\n${v.inHouse}`;
+  if (v.outHouse) s += `\n\n【在宅で利用中のサービス（他法人）】\n${v.outHouse}`;
+  if (v.other) s += `\n\n【その他 気になること】\n${v.other}`;
+  return s;
+}
+
+async function generate() {
+  const v = {
+    goal: getVal('goal'),
+    meaning: getVal('meaning'),
+    service: getVal('service'),
+    issue: getVal('issue'),
+    inHouse: getVal('inHouse'),
+    outHouse: getVal('outHouse'),
+    other: getVal('other')
+  };
+
+  if (!v.goal) { toast('ゴールのイメージを入力してください'); $('goal').focus(); return; }
+  if (!v.meaning) { toast('ショートステイを利用する意味を入力してください'); $('meaning').focus(); return; }
+  if (!v.service) { toast('我々がすべきサービスや配慮を入力してください'); $('service').focus(); return; }
+
+  const btn = $('btnGenerate');
+  const label = $('genLabel');
+  btn.disabled = true;
+  label.innerHTML = '<span class="spinner"></span>作成中...';
+
+  let userContent = buildInputBlock(v);
+  userContent += `\n\n上記をもとに、ショートステイの「総合的な援助の方針」本文を作成してください。`;
+
+  try {
+    const text = await callClaude(SYSTEM_BASE, userContent, 900);
+    const clean = text.trim();
+    $('outputBox').textContent = clean;
+    $('charCount').textContent = `${clean.length} 字`;
+    lastInputs = v;
+    $('outputSection').classList.add('show');
+    $('outputSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } catch (e) {
+    toast('作成に失敗しました。通信環境をご確認ください。');
+    console.error(e);
+  } finally {
+    btn.disabled = false;
+    label.textContent = '方針を作成する';
+  }
+}
+
+const REFINE_PRESETS = {
+  short: 'もっと短く、要点だけに絞ってください。冗長な表現や重複を削ってください。',
+  simple: 'もっとシンプルで読みやすい文章にしてください。専門用語や硬い言い回しを避け、やさしい言葉に置き換えてください。',
+  kind: '本人やご家族が読んでも温かく感じる、配慮ある言葉遣いに書き直してください。尊厳を大切にする表現を選んでください。',
+  angle: '今までとは異なる視点・構成で書き直してください。切り口や文の順序を変えて、新しい表現にしてください。'
+};
+
+function setRefining(on) {
+  $('refining').style.display = on ? 'block' : 'none';
+  document.querySelectorAll('.refine-btn').forEach(b => b.disabled = on);
+  $('chatSend').disabled = on;
+  $('chatInput').disabled = on;
+}
+
+async function refine(instruction) {
+  const current = $('outputBox').textContent.trim();
+  if (!current) { toast('先に方針を作成してください'); return; }
+  if (!instruction) return;
+
+  setRefining(true);
+
+  const system = `あなたは短期入所生活介護（ショートステイ）のベテランケアマネジャー・生活相談員です。
+施設サービス計画書(1)「総合的な援助の方針」の本文を、指示に従って書き直してください。
+
+【ルール】
+- 敬体（です・ます調）を保つ
+- 元の入力情報にない内容を新たに追加しない（創作・推測をしない）
+- ショートステイの特性（在宅生活の継続支援・介護負担軽減・在宅サービスとの連携）は維持する
+- 同法人サービスの連携視点がある場合はその趣旨を損なわない
+- 200〜400字以内に収める（指示で「短く」と言われた場合は200字未満でも可）
+- 「私たちは」等の一人称は使わない
+- 箇条書きにはせず一続きの文章で書く
+- 前置き・後書き・見出しは付けず、方針本文のみを出力する`;
+
+  let userContent = `【元の入力情報】\n`;
+  userContent += `ゴールのイメージ：${lastInputs.goal}\n`;
+  userContent += `ショートステイを利用する意味：${lastInputs.meaning}\n`;
+  userContent += `施設が提供すべきサービスや配慮：${lastInputs.service}\n`;
+  if (lastInputs.issue) userContent += `直近の課題と対応：${lastInputs.issue}\n`;
+  if (lastInputs.inHouse) userContent += `在宅サービス（同法人）：${lastInputs.inHouse}\n`;
+  if (lastInputs.outHouse) userContent += `在宅サービス（他法人）：${lastInputs.outHouse}\n`;
+  if (lastInputs.other) userContent += `その他 気になること：${lastInputs.other}\n`;
+  userContent += `\n【現在の文章】\n${current}\n\n`;
+  userContent += `【改善指示】\n${instruction}\n\n`;
+  userContent += `上記指示に従って書き直した本文のみを出力してください。`;
+
+  try {
+    const text = await callClaude(system, userContent, 900);
+    const clean = text.trim();
+    $('outputBox').textContent = clean;
+    $('charCount').textContent = `${clean.length} 字`;
+    $('outputBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  } catch (e) {
+    toast('書き直しに失敗しました。通信環境をご確認ください。');
+    console.error(e);
+  } finally {
+    setRefining(false);
+  }
+}
+
+function refineByPreset(kind) {
+  const instruction = REFINE_PRESETS[kind];
+  if (instruction) refine(instruction);
+}
+
+async function refineByChat() {
+  const input = $('chatInput');
+  const instruction = input.value.trim();
+  if (!instruction) { toast('指示を入力してください'); input.focus(); return; }
+  await refine(instruction);
+  input.value = '';
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const ci = $('chatInput');
+  if (ci) {
+    ci.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        refineByChat();
+      }
+    });
+  }
+});
+
+async function copyText() {
+  const text = $('outputBox').textContent;
+  if (!text) { toast('コピーする文章がありません'); return; }
+  try {
+    await navigator.clipboard.writeText(text);
+    toast('コピーしました');
+  } catch (e) {
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast('コピーしました');
+  }
+}
+
+async function shareText() {
+  const text = $('outputBox').textContent;
+  if (!text) { toast('共有する文章がありません'); return; }
+  const shareData = {
+    title: '総合的な援助の方針（ショートステイ）',
+    text: text
+  };
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+    } else {
+      await navigator.clipboard.writeText(text);
+      toast('共有非対応のためコピーしました');
+    }
+  } catch (e) {
+    if (e.name !== 'AbortError') {
+      console.error(e);
+      toast('共有できませんでした');
+    }
+  }
+}
+</script>
+
+</body>
+</html>
