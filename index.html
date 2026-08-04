@@ -367,9 +367,21 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// API Key (obfuscated - 分割逆順方式)
-const _j = a => a.map(s => s.split('').reverse().join('')).join('');
-const DEFAULT_API_KEY = _j(['ipa-tna-ks','J3BSGXg-30','7oEF3ImRzO','1E1zVNkds-','oJLq7Dw5GV','q5LimVR2Dz','N0iCuTwRIH','wLhQnMfCsT','_OQJtmg75E','-wAsExoNCg','AAAdhHJW']);
+// ── 中継サーバー（Cloudflare Worker）のURL ──
+// APIキーはこのページには置かず、中継サーバー側で保持している。
+const API_BASE = 'https://kokoiku-api.yamanaka504s.workers.dev';
+
+// 応答から本文を取り出す。thinking ブロックが先頭に来るモデルがあるため、
+// content[0] 決め打ちにせず type==='text' のブロックを探すこと。
+function pickText(data) {
+  const t = (data.content || [])
+    .filter(b => b && b.type === 'text')
+    .map(b => b.text)
+    .join('')
+    .trim();
+  if (!t) { console.error('No text block in response', data); throw new Error('empty response'); }
+  return t;
+}
 
 function $(id) { return document.getElementById(id); }
 function getVal(id) { return $(id).value.trim(); }
@@ -383,17 +395,11 @@ function toast(msg) {
 }
 
 async function callClaude(systemPrompt, userContent, maxTokens) {
-  const apiKey = localStorage.getItem('careplan_apiKey') || DEFAULT_API_KEY;
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
+  const res = await fetch(API_BASE + '/claude/messages', {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-      'anthropic-dangerous-direct-browser-access': 'true'
-    },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      model: 'claude-sonnet-4-20250514',
+      model: 'auto',
       max_tokens: maxTokens || 1024,
       system: systemPrompt,
       messages: [{ role: 'user', content: userContent }]
@@ -404,7 +410,7 @@ async function callClaude(systemPrompt, userContent, maxTokens) {
     throw new Error('API error');
   }
   const data = await res.json();
-  return data.content[0].text;
+  return pickText(data);
 }
 
 const SYSTEM_BASE = `あなたは短期入所生活介護（ショートステイ）のベテランケアマネジャー・生活相談員です。
